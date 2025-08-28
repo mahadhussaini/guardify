@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Test - DesAIgn</title>
+    <link rel="manifest" href="/manifest.json">
+</head>
+<body>
+    <h1>PWA Test Page</h1>
+    <p>This page tests PWA functionality for DesAIgn.</p>
+
+    <div>
+        <h2>PWA Status:</h2>
+        <ul id="status"></ul>
+    </div>
+
+    <div>
+        <h2>Actions:</h2>
+        <button onclick="testNotification()">Test Notification</button>
+        <button onclick="testInstall()">Test Install</button>
+        <button onclick="clearCache()">Clear Cache</button>
+    </div>
+
+    <script>
+        const statusList = document.getElementById('status');
+
+        function addStatus(message) {
+            const li = document.createElement('li');
+            li.textContent = message;
+            statusList.appendChild(li);
+        }
+
+        // Check PWA capabilities
+        if ('serviceWorker' in navigator) {
+            addStatus('✅ Service Worker supported');
+
+            navigator.serviceWorker.register('/sw.js')
+                .then(registration => {
+                    addStatus('✅ Service Worker registered');
+                    console.log('SW registered:', registration);
+                })
+                .catch(error => {
+                    addStatus('❌ Service Worker failed: ' + error.message);
+                    console.error('SW registration failed:', error);
+                });
+        } else {
+            addStatus('❌ Service Worker not supported');
+        }
+
+        if ('BeforeInstallPromptEvent' in window) {
+            addStatus('✅ PWA Install supported');
+        } else {
+            addStatus('❌ PWA Install not supported');
+        }
+
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            addStatus('✅ App is installed');
+        } else {
+            addStatus('ℹ️ App is not installed');
+        }
+
+        // Test functions
+        window.testNotification = async function() {
+            if ('Notification' in window) {
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    new Notification('Test Notification', {
+                        body: 'This is a test notification from DesAIgn',
+                        icon: '/vite.svg',
+                        badge: '/vite.svg'
+                    });
+                    addStatus('✅ Notification sent');
+                } else {
+                    addStatus('❌ Notification permission denied');
+                }
+            } else {
+                addStatus('❌ Notifications not supported');
+            }
+        };
+
+        window.testInstall = function() {
+            if ('BeforeInstallPromptEvent' in window) {
+                addStatus('ℹ️ PWA install is available - look for install button in address bar');
+            } else {
+                addStatus('❌ PWA install not available');
+            }
+        };
+
+        window.clearCache = async function() {
+            if ('caches' in window) {
+                try {
+                    const cacheNames = await caches.keys();
+                    await Promise.all(cacheNames.map(cache => caches.delete(cache)));
+                    addStatus('✅ Cache cleared');
+                } catch (error) {
+                    addStatus('❌ Cache clear failed: ' + error.message);
+                }
+            } else {
+                addStatus('❌ Cache API not supported');
+            }
+        };
+
+        // Listen for install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            addStatus('ℹ️ Install prompt available');
+            e.preventDefault();
+            // You could store the event for later use
+        });
+
+        // Listen for successful install
+        window.addEventListener('appinstalled', () => {
+            addStatus('✅ App installed successfully');
+        });
+    </script>
+</body>
+</html>

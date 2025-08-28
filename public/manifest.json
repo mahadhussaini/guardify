@@ -1,0 +1,29 @@
+{
+  "name": "Guardify - AI-Powered Financial Guardian",
+  "short_name": "Guardify",
+  "description": "Complete SaaS personal finance platform with AI insights, budgeting, and investment tracking",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait-primary",
+  "categories": ["finance", "productivity", "business"],
+  "lang": "en-US",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/src/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "features": [
+    "Cross Platform",
+    "Fast",
+    "Offline Support"
+  ],
+  "edge_side_panel": {
+    "preferred_width": 400
+  }
+}
